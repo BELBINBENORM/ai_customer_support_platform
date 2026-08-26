@@ -1,3 +1,4 @@
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -5,10 +6,13 @@ from fastapi import FastAPI
 from app.database.session import init_db
 from app.routers import agent, chat, health, knowledge, tickets
 
+logger = logging.getLogger(__name__)
+
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    init_db()
+    if not init_db():
+        logger.warning("Database unavailable during startup; continuing without DB initialization.")
     yield
 
 
